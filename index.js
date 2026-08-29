@@ -4,7 +4,7 @@ const crypto = require('crypto');
 const app = express();
 const port = process.env.PORT || 3000;
 
-const SERVER_PUBLIC_KEY = "4chan";
+const SERVER_PUBLIC_KEY = "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=";
 const ENDPOINT = "engage.cloudflareclient.com:2408";
 const SIGNATURE = "4chan";
 
@@ -52,7 +52,10 @@ PersistentKeepalive = 25`;
 app.get('/generate', (req, res) => {
     const keys = generateKeys();
     if (!keys) {
-        return res.status(500).json({ success: false, error: 'Failed to generate keys' });
+        return res.status(500).json({
+            success: false,
+            error: 'Failed to generate keys'
+        });
     }
 
     res.json({
@@ -69,10 +72,12 @@ app.get('/', (req, res) => {
     res.json({
         name: "4chan WireGuard API",
         signature: SIGNATURE,
-        endpoints: { generate: "/generate" }
+        endpoints: {
+            generate: "/generate"
+        }
     });
 });
 
 app.listen(port, () => {
-    console.log(`4chan API running on port ${port}`);
+    console.log(`4chan WireGuard API running on port ${port}`);
 });
