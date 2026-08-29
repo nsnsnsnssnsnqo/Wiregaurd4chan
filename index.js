@@ -54,7 +54,8 @@ function generateAmneziaConfig(privateKey) {
 # Hash: ${hash}
 # Do not remove this signature\n\n`;
 
-    return signature + configLines.join('\n');
+    const config = signature + configLines.join('\n');
+    return Buffer.from(config).toString('base64');
 }
 
 app.get('/generate', (req, res) => {
@@ -67,17 +68,43 @@ app.get('/generate', (req, res) => {
         });
     }
 
-    const config = generateAmneziaConfig(keys.privateKey);
-    const base64Config = Buffer.from(config).toString('base64');
+    const content = generateAmneziaConfig(keys.privateKey);
 
     res.json({
         success: true,
         signature: SIGNATURE,
         privateKey: keys.privateKey,
         publicKey: keys.publicKey,
-        content: base64Config,
+        content: content,
         timestamp: new Date().toISOString()
     });
+});
+
+app.get('/pubkey', (req, res) => {
+    const { privateKey } = req.query;
+    if (!privateKey) {
+        return res.status(400).json({
+            success: false,
+            error: 'privateKey required',
+            signature: SIGNATURE
+        });
+    }
+    try {
+        const publicKey = execSync(`echo ${privateKey} | wg pubkey`).toString().trim();
+        res.json({
+            success: true,
+            signature: SIGNATURE,
+            privateKey: privateKey,
+            publicKey: publicKey,
+            timestamp: new Date().toISOString()
+        });
+    } catch {
+        res.status(500).json({
+            success: false,
+            error: 'Invalid private key',
+            signature: SIGNATURE
+        });
+    }
 });
 
 app.get('/', (req, res) => {
